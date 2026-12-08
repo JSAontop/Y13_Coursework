@@ -4,11 +4,12 @@ import random
 
 pygame.init()
 print("Program Initiated")
+
 WIDTH, HEIGHT = 900, 600 # screen width and height respectively
 
 ################ COLOURS ################
 TEAL = (62, 131, 161)
-
+CYAN = (90, 196, 246)
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.font.init()
 pygame.mixer.init()
@@ -52,15 +53,15 @@ class Player:
     def draw(self):
         pygame.draw.circle(screen, "cyan", (self.x, self.y), self.radius)
 
+        # pygame.draw.line(screen,"white",(self.x, self.y),
+        #                  (self.x + self.radius * math.cos(self.direction),
+        #                   self.y + self.radius * math.sin(self.direction)), 3)
+
+        pygame.draw.circle(screen,"orange",
+                         (self.x + 1.5 * self.radius * math.cos(self.direction),
+                          self.y + 1.5 * self.radius * math.sin(self.direction)), 5)
+
         self.health.draw(self.x, self.y, self.radius)
-
-        pygame.draw.line(screen,"white",(self.x, self.y),
-                         (self.x + self.radius * math.cos(self.direction),
-                          self.y + self.radius * math.sin(self.direction)), 3)
-
-        # pygame.draw.circle(screen,"orange",
-        #                  (self.x + 1.5 * self.radius * math.cos(self.direction),
-        #                   self.y + 1.5 * self.radius * math.sin(self.direction)), 5)
 
 class Enemy:
     def __init__(self):
@@ -112,8 +113,8 @@ class Button:
         self.x = x
         self.y = y
         self.text = font.render(text, True, (255, 255, 255))
-        self.off = pygame.image.load("off.png").convert_alpha()
-        self.on = pygame.image.load("on.png").convert_alpha()
+        self.off = pygame.transform.smoothscale_by(pygame.image.load("off.png").convert_alpha(), 1.1)
+        self.on = pygame.transform.smoothscale_by(pygame.image.load("on.png").convert_alpha(), 1.1)
         self.state = self.off
         self.rect = self.state.get_rect(center = (self.x, self.y))
 
@@ -223,8 +224,10 @@ def collision(x, y, radius):
 
 def menu():
     running = True
-    play_button = Button(WIDTH//2, HEIGHT//2, "PLAY")
-    settings_button = Button(WIDTH//2, HEIGHT//2 + 100, "SETTINGS")
+    
+    play_button = Button(WIDTH//2, HEIGHT//2 - 100, "PLAY")
+    settings_button = Button(WIDTH//2, HEIGHT//2, "SETTINGS")
+    leaderboard_button = Button(WIDTH//2, HEIGHT//2 + 100, "LEADERBOARD")
     quit_button = Button(WIDTH//2, HEIGHT//2 + 200, "QUIT")
 
     while running:
@@ -238,9 +241,12 @@ def menu():
         if settings_button.draw():
             pass
 
+        if leaderboard_button.draw():
+            return leaderboard()
+
         if quit_button.draw():
             running = False
-            print("Prgram Terminated")
+            print("Program Terminated")
             return
 
         for event in pygame.event.get():
@@ -277,8 +283,34 @@ def settings():
         pygame.mixer.music.set_volume(volume.percent())
         pygame.display.flip()
 
+def leaderboard():
+    running = True
+    leaderboard_button = Button(WIDTH//2, 50, "LEADERBOARD")
+    top5 = []
+    for pos in range (1, 6):
+        top5.append(Button(WIDTH//2, 100 * pos + 50, f"Name: {pos}"))
+    leaderboard_button.on = leaderboard_button.off
+    while running:
+        clock.tick(60)
+        screen.fill("black")
+        pygame.draw.rect(screen, TEAL, (0, 400, WIDTH, 200))
+        pygame.draw.rect(screen, TEAL, (WIDTH//2, 200, WIDTH, 400))
+        leaderboard_rect = pygame.Rect(0, 0, WIDTH // 2, HEIGHT)
+        leaderboard_rect.centerx = WIDTH // 2
+        pygame.draw.rect(screen, CYAN, leaderboard_rect)
+        leaderboard_button.draw()
+        for button in top5:
+            button.draw()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            if pygame.key.get_pressed()[pygame.K_0]:
+                return menu()
+        pygame.display.flip()
 def game():
     # Game Setup
+    # pygame.display.toggle_fullscreen()
+    # print(pygame.display.get_window_size())
     running = True
     global player
     global enemies
@@ -286,7 +318,7 @@ def game():
     pause = Pause(WIDTH//2, 0)
     enemies = []
     projectiles = []
-
+ 
     last_shot_time = 0
     COOLDOWN = 150 # shot cooldown in milliseconds
 
@@ -325,6 +357,8 @@ def game():
                 enemies.remove(enemy)
             if math.sqrt((player.x - enemy.x)**2 + (player.y - enemy.y)**2) < enemy.radius + player.radius:
                 player.health.change_health(-2)
+                if player.health.current <= 0:
+                    return menu()
         ##############################
 
         #### PROJECTILE FIRING ####
@@ -340,7 +374,7 @@ def game():
                 pass
             else:
                 running = False
-                return menu()
+                return menu
 
         player.draw()
         player.keyBinding()
@@ -365,8 +399,6 @@ def paused():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 running = False
-            if pygame.key.get_pressed()[pygame.K_0]:
-                pygame.quit()
         pygame.display.flip()
 
 clock = pygame.time.Clock()
