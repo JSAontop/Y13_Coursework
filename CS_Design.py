@@ -1,6 +1,4 @@
-import pygame
-import math
-import random
+import pygame, math, random
 
 pygame.init()
 print("Program Initiated")
@@ -10,6 +8,7 @@ WIDTH, HEIGHT = 900, 600 # screen width and height respectively
 ################ COLOURS ################
 TEAL = (62, 131, 161)
 CYAN = (90, 196, 246)
+
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.font.init()
 pygame.mixer.init()
@@ -246,7 +245,6 @@ def menu():
 
         if quit_button.draw():
             running = False
-            print("Program Terminated")
             return
 
         for event in pygame.event.get():
@@ -318,7 +316,9 @@ def game():
     pause = Pause(WIDTH//2, 0)
     enemies = []
     projectiles = []
- 
+    pause_button = Button(WIDTH//2, HEIGHT//2, "")
+    pause_button.off = "pause_button.png"
+    pause_button.on = pause_button.off
     last_shot_time = 0
     COOLDOWN = 150 # shot cooldown in milliseconds
 
@@ -344,7 +344,7 @@ def game():
             else:
                 for enemy in enemies: # Touching an enemy?
                     if math.sqrt((projectile.x - enemy.x)**2 + (projectile.y - enemy.y)**2) < enemy.radius + projectile.radius:
-                        enemy.health.change_health(-2)
+                        # enemy.health.change_health(-2)
                         projectiles.remove(projectile)
                         break # Exit loop
         ##############################
@@ -356,7 +356,7 @@ def game():
             if enemy.health.current <= 0:
                 enemies.remove(enemy)
             if math.sqrt((player.x - enemy.x)**2 + (player.y - enemy.y)**2) < enemy.radius + player.radius:
-                player.health.change_health(-2)
+                # player.health.change_health(-2)
                 if player.health.current <= 0:
                     return menu()
         ##############################
@@ -374,11 +374,12 @@ def game():
                 pass
             else:
                 running = False
-                return menu
+                return menu()
 
         player.draw()
         player.keyBinding()
         pygame.display.flip()
+
 
 def paused():
     running = True
@@ -387,7 +388,7 @@ def paused():
 
     while running:
         clock.tick(60)
-        screen.fill(TEAL)
+        screen.fill(CYAN)
         pygame.draw.polygon(screen, "black", [(0,0), (0, HEIGHT), (WIDTH, HEIGHT)])
 
         if resume_button.draw():
@@ -406,3 +407,4 @@ clock = pygame.time.Clock()
 menu()
 
 pygame.quit() # closes pygame window once loop ends
+print("Program Terminated")
