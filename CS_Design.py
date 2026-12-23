@@ -1,15 +1,14 @@
-import pygame, math, random
+import pygame, math, random # imports required libraries
 
 pygame.init()
 print("Program Initiated")
-
-WIDTH, HEIGHT = 900, 600 # screen width and height respectively
 
 ################ COLOURS ################
 TEAL = (62, 131, 161)
 CYAN = (90, 196, 246)
 
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
+WIDTH, HEIGHT = 900, 600 # sets screen width and height to 900 and 600 respectively
+screen = pygame.display.set_mode((WIDTH, HEIGHT)) # creates and opens the game window
 pygame.font.init()
 pygame.mixer.init()
 pygame.mixer.music.load("menu.mp3")
@@ -216,10 +215,10 @@ class Pause:
 ################ Functions ################
 def collision(x, y, radius):
     return (
-        0 > x - radius or
-        x + radius > WIDTH or
-        0 > y - radius or
-        y + radius > HEIGHT)
+        0 > x - radius or # far left
+        x + radius > WIDTH or # far right
+        0 > y - radius or # above top
+        y + radius > HEIGHT) # below bottom
 
 def menu():
     running = True
@@ -227,21 +226,21 @@ def menu():
     play_button = Button(WIDTH//2, HEIGHT//2 - 100, "PLAY")
     settings_button = Button(WIDTH//2, HEIGHT//2, "SETTINGS")
     leaderboard_button = Button(WIDTH//2, HEIGHT//2 + 100, "LEADERBOARD")
-    quit_button = Button(WIDTH//2, HEIGHT//2 + 200, "QUIT")
+    quit_button = Button(WIDTH//2, HEIGHT//2 + 100, "QUIT")
 
     while running:
         clock.tick(60)
         screen.fill(TEAL)
         pygame.draw.polygon(screen, "black", [(0,0), (0, HEIGHT), (WIDTH, HEIGHT)])
 
-        if play_button.draw():
+        if play_button.draw(): # has
             return game()
         
         if settings_button.draw():
             pass
 
-        if leaderboard_button.draw():
-            return leaderboard()
+        # if leaderboard_button.draw():
+        #     return leaderboard()
 
         if quit_button.draw():
             running = False
@@ -344,7 +343,7 @@ def game():
             else:
                 for enemy in enemies: # Touching an enemy?
                     if math.sqrt((projectile.x - enemy.x)**2 + (projectile.y - enemy.y)**2) < enemy.radius + projectile.radius:
-                        # enemy.health.change_health(-2)
+                        enemy.health.change_health(-2)
                         projectiles.remove(projectile)
                         break # Exit loop
         ##############################
@@ -356,7 +355,7 @@ def game():
             if enemy.health.current <= 0:
                 enemies.remove(enemy)
             if math.sqrt((player.x - enemy.x)**2 + (player.y - enemy.y)**2) < enemy.radius + player.radius:
-                # player.health.change_health(-2)
+                player.health.change_health(-2)
                 if player.health.current <= 0:
                     return menu()
         ##############################
@@ -401,7 +400,7 @@ def paused():
             if event.type == pygame.QUIT:
                 running = False
         pygame.display.flip()
-
+ 
 clock = pygame.time.Clock()
 
 menu()
